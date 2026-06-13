@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}Room {{ room.room_number }} – Grand Azure{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row g-4">
+    <div class="col-md-7">
+      {% if room.image_url %}
+        <img src="{{ room.image_url }}" class="img-fluid rounded-3 shadow" alt="Room">
+      {% else %}
+        <div class="room-img-placeholder-lg d-flex align-items-center justify-content-center rounded-3">
+          <i class="bi bi-building display-1 text-muted"></i>
+        </div>
+      {% endif %}
+    </div>
+    <div class="col-md-5">
+      <div class="card glass-card p-4 h-100">
+        <span class="badge gold-badge mb-2 w-fit">{{ room.room_type }}</span>
+        <h2 class="fw-bold">Room {{ room.room_number }}</h2>
+        <p class="text-muted">{{ room.description or 'Premium room with all modern amenities.' }}</p>
+        <hr>
+        <div class="row g-3 mb-3">
+          <div class="col-6">
+            <small class="text-muted">Capacity</small>
+            <p class="fw-bold mb-0"><i class="bi bi-people me-1 gold-text"></i>{{ room.capacity }} Guests</p>
+          </div>
+          <div class="col-6">
+            <small class="text-muted">Status</small>
+            <p class="fw-bold mb-0">
+              <span class="badge {% if room.status == 'available' %}bg-success{% elif room.status == 'occupied' %}bg-danger{% else %}bg-warning{% endif %}">
+                {{ room.status.title() }}
+              </span>
+            </p>
+          </div>
+        </div>
+        {% if room.amenities %}
+        <div class="mb-3">
+          <small class="text-muted d-block mb-2">Amenities</small>
+          {% for a in room.amenities.split(',') %}
+            <span class="badge bg-secondary me-1 mb-1">{{ a.strip() }}</span>
+          {% endfor %}
+        </div>
+        {% endif %}
+        <div class="mt-auto">
+          <div class="mb-3">
+            <span class="display-6 fw-bold gold-text">₹{{ '{:,.0f}'.format(room.price_per_night) }}</span>
+            <span class="text-muted"> / night</span>
+          </div>
+          {% if room.status == 'available' %}
+            <a href="{{ url_for('book_room', room_id=room.id) }}" class="btn gold-btn w-100 py-2">
+              <i class="bi bi-calendar-check me-2"></i>Book This Room
+            </a>
+          {% else %}
+            <button class="btn btn-secondary w-100" disabled>Not Available</button>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

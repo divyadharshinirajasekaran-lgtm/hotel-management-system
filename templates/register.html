@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Register – Grand Azure{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card glass-card shadow-lg">
+        <div class="card-body p-5">
+          <div class="text-center mb-4">
+            <i class="bi bi-person-plus display-4 gold-text"></i>
+            <h3 class="fw-bold mt-2">Create Account</h3>
+            <p class="text-muted small">Join Grand Azure Hotel</p>
+          </div>
+          <form method="POST">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Full Name</label>
+                <input type="text" name="name" class="form-control" placeholder="John Doe" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Username</label>
+                <input type="text" name="username" class="form-control" placeholder="johndoe" required>
+              </div>
+              <div class="col-12">
+                <label class="form-label">Email</label>
+                <input type="email" name="email" class="form-control" placeholder="john@email.com" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Phone</label>
+                <input type="text" name="phone" class="form-control" placeholder="+91 9876543210">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Password</label>
+                <input type="password" name="password" class="form-control" placeholder="Min 6 characters" required>
+              </div>
+              <div class="col-12 mt-2">
+                <button type="submit" class="btn gold-btn w-100 py-2">
+                  <i class="bi bi-person-check me-2"></i>Create Account
+                </button>
+              </div>
+            </div>
+          </form>
+          <hr class="my-4">
+          <p class="text-center text-muted small">
+            Already have an account? <a href="{{ url_for('login') }}" class="gold-text">Login here</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

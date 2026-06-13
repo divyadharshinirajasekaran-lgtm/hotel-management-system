@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+{% block title %}Manage Rooms – Admin{% endblock %}
+{% block content %}
+<div class="container-fluid py-4 px-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold">Manage Rooms</h3>
+    <button class="btn gold-btn" data-bs-toggle="modal" data-bs-target="#addRoomModal">
+      <i class="bi bi-plus-circle me-2"></i>Add Room
+    </button>
+  </div>
+
+  <div class="card glass-card">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="table-dark">
+          <tr><th>#</th><th>Room No</th><th>Type</th><th>Capacity</th><th>Price/Night</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+          {% for room in rooms %}
+          <tr>
+            <td>{{ room.id }}</td>
+            <td class="fw-bold">{{ room.room_number }}</td>
+            <td><span class="badge gold-badge">{{ room.room_type }}</span></td>
+            <td><i class="bi bi-people me-1"></i>{{ room.capacity }}</td>
+            <td class="gold-text fw-bold">₹{{ '{:,.0f}'.format(room.price_per_night) }}</td>
+            <td>
+              <span class="badge {% if room.status=='available' %}bg-success{% elif room.status=='occupied' %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                {{ room.status.title() }}
+              </span>
+            </td>
+            <td>
+              <button class="btn btn-sm btn-outline-primary me-1" data-bs-toggle="modal"
+                data-bs-target="#editRoomModal"
+                data-id="{{ room.id }}"
+                data-number="{{ room.room_number }}"
+                data-type="{{ room.room_type }}"
+                data-capacity="{{ room.capacity }}"
+                data-price="{{ room.price_per_night }}"
+                data-status="{{ room.status }}"
+                data-desc="{{ room.description }}"
+                data-amenities="{{ room.amenities }}"
+                data-image="{{ room.image_url }}">
+                <i class="bi bi-pencil"></i>
+              </button>
+              <form method="POST" class="d-inline" onsubmit="return confirm('Delete this room?')">
+                <input type="hidden" name="action" value="delete">
+                <input type="hidden" name="room_id" value="{{ room.id }}">
+                <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" class="text-center py-4 text-muted">No rooms added yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Add Room Modal -->
+<div class="modal fade" id="addRoomModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content bg-dark text-white">
+      <div class="modal-header border-secondary">
+        <h5 class="modal-title gold-text"><i class="bi bi-plus-circle me-2"></i>Add New Room</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="POST">
+        <input type="hidden" name="action" value="add">
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label">Room Number</label>
+              <input type="text" name="room_number" class="form-control" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Room Type</label>
+              <select name="room_type" class="form-select">
+                <option>Standard</option><option>Deluxe</option><option>Suite</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Capacity</label>
+              <input type="number" name="capacity" class="form-control" min="1" max="10" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Price/Night (₹)</label>
+              <input type="number" name="price_per_night" class="form-control" step="0.01" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Status</label>
+              <select name="status" class="form-select">
+                <option value="available">Available</option>
+                <option value="maintenance">Maintenance</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Image URL</label>
+              <input type="text" name="image_url" class="form-control" placeholder="https://...">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Amenities (comma separated)</label>
+              <input type="text" name="amenities" class="form-control" placeholder="WiFi, AC, TV, Minibar">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Description</label>
+              <textarea name="description" class="form-control" rows="2"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-secondary">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn gold-btn"><i class="bi bi-check me-2"></i>Add Room</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Room Modal -->
+<div class="modal fade" id="editRoomModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content bg-dark text-white">
+      <div class="modal-header border-secondary">
+        <h5 class="modal-title gold-text"><i class="bi bi-pencil me-2"></i>Edit Room</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="POST">
+        <input type="hidden" name="action" value="edit">
+        <input type="hidden" name="room_id" id="editRoomId">
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label">Room Number</label>
+              <input type="text" name="room_number" id="editRoomNumber" class="form-control" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Room Type</label>
+              <select name="room_type" id="editRoomType" class="form-select">
+                <option>Standard</option><option>Deluxe</option><option>Suite</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Capacity</label>
+              <input type="number" name="capacity" id="editCapacity" class="form-control" min="1">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Price/Night (₹)</label>
+              <input type="number" name="price_per_night" id="editPrice" class="form-control" step="0.01">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Status</label>
+              <select name="status" id="editStatus" class="form-select">
+                <option value="available">Available</option>
+                <option value="occupied">Occupied</option>
+                <option value="maintenance">Maintenance</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Image URL</label>
+              <input type="text" name="image_url" id="editImage" class="form-control">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Amenities</label>
+              <input type="text" name="amenities" id="editAmenities" class="form-control">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Description</label>
+              <textarea name="description" id="editDesc" class="form-control" rows="2"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-secondary">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn gold-btn"><i class="bi bi-check me-2"></i>Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.getElementById('editRoomModal').addEventListener('show.bs.modal', e => {
+  const b = e.relatedTarget;
+  document.getElementById('editRoomId').value     = b.dataset.id;
+  document.getElementById('editRoomNumber').value = b.dataset.number;
+  document.getElementById('editCapacity').value   = b.dataset.capacity;
+  document.getElementById('editPrice').value      = b.dataset.price;
+  document.getElementById('editDesc').value       = b.dataset.desc;
+  document.getElementById('editAmenities').value  = b.dataset.amenities;
+  document.getElementById('editImage').value      = b.dataset.image;
+  document.getElementById('editRoomType').value   = b.dataset.type;
+  document.getElementById('editStatus').value     = b.dataset.status;
+});
+</script>
+{% endblock %}

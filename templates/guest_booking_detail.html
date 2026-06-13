@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Booking #{{ booking.id }}{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-7">
+      <div class="card glass-card shadow">
+        <div class="card-header d-flex justify-content-between align-items-center py-3">
+          <h5 class="mb-0 fw-bold"><i class="bi bi-receipt me-2 gold-text"></i>Booking #{{ booking.id }}</h5>
+          <span class="badge {% if booking.status=='confirmed' %}bg-success{% elif booking.status=='cancelled' %}bg-danger{% elif booking.status=='checked_out' %}bg-secondary{% else %}bg-warning text-dark{% endif %} fs-6">
+            {{ booking.status.title() }}
+          </span>
+        </div>
+        <div class="card-body p-4">
+          <div class="row g-3">
+            <div class="col-6"><small class="text-muted">Room</small><p class="fw-bold">{{ booking.room.room_number }} – {{ booking.room.room_type }}</p></div>
+            <div class="col-6"><small class="text-muted">Guests</small><p class="fw-bold">{{ booking.guests_count }}</p></div>
+            <div class="col-6"><small class="text-muted">Check-In</small><p class="fw-bold">{{ booking.check_in.strftime('%d %B %Y') }}</p></div>
+            <div class="col-6"><small class="text-muted">Check-Out</small><p class="fw-bold">{{ booking.check_out.strftime('%d %B %Y') }}</p></div>
+            <div class="col-6"><small class="text-muted">Duration</small><p class="fw-bold">{{ booking.nights }} Night(s)</p></div>
+            <div class="col-6"><small class="text-muted">Price/Night</small><p class="fw-bold">₹{{ '{:,.0f}'.format(booking.room.price_per_night) }}</p></div>
+            <div class="col-12">
+              <hr>
+              <div class="d-flex justify-content-between">
+                <span class="fs-5 fw-bold">Total Amount</span>
+                <span class="fs-5 fw-bold gold-text">₹{{ '{:,.0f}'.format(booking.total_price) }}</span>
+              </div>
+            </div>
+            {% if booking.special_req %}
+            <div class="col-12">
+              <small class="text-muted">Special Requests</small>
+              <p class="mb-0">{{ booking.special_req }}</p>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+        <div class="card-footer d-flex gap-2 py-3">
+          <a href="{{ url_for('guest_dashboard') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Back
+          </a>
+          {% if booking.status in ('confirmed','pending') %}
+          <form method="POST" action="{{ url_for('cancel_booking', booking_id=booking.id) }}"
+                onsubmit="return confirm('Cancel this booking?')">
+            <button class="btn btn-danger"><i class="bi bi-x-circle me-2"></i>Cancel</button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

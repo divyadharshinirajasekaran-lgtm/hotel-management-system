@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% block title %}Grand Azure Hotel – Luxury Stay{% endblock %}
+{% block content %}
+
+<!-- HERO -->
+<section class="hero-section d-flex align-items-center">
+  <div class="container text-center text-white">
+    <h1 class="display-3 fw-bold mb-3 fade-in">Grand Azure Hotel</h1>
+    <p class="lead mb-4 fade-in">Experience Unparalleled Luxury & Comfort</p>
+    <a href="{{ url_for('rooms') }}" class="btn gold-btn btn-lg px-5 me-3 fade-in">
+      <i class="bi bi-search me-2"></i>Browse Rooms
+    </a>
+    {% if not current_user.is_authenticated %}
+    <a href="{{ url_for('register') }}" class="btn btn-outline-light btn-lg px-5 fade-in">
+      <i class="bi bi-person-plus me-2"></i>Join Now
+    </a>
+    {% endif %}
+  </div>
+</section>
+
+<!-- QUICK SEARCH -->
+<section class="container my-5">
+  <div class="card glass-card shadow-lg">
+    <div class="card-body p-4">
+      <h5 class="gold-text mb-3"><i class="bi bi-search me-2"></i>Quick Room Search</h5>
+      <form action="{{ url_for('rooms') }}" method="get" class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label text-muted small">Room Type</label>
+          <select name="type" class="form-select">
+            <option value="">All Types</option>
+            <option value="Standard">Standard</option>
+            <option value="Deluxe">Deluxe</option>
+            <option value="Suite">Suite</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label text-muted small">Max Price (₹/night)</label>
+          <input type="number" name="max_price" class="form-control" placeholder="e.g. 5000">
+        </div>
+        <div class="col-md-4 d-flex align-items-end">
+          <button class="btn gold-btn w-100"><i class="bi bi-search me-2"></i>Search</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED ROOMS -->
+<section class="container mb-5">
+  <div class="text-center mb-4">
+    <h2 class="fw-bold">Featured Rooms</h2>
+    <p class="text-muted">Handpicked luxury accommodations for you</p>
+    <div class="gold-divider mx-auto"></div>
+  </div>
+  <div class="row g-4">
+    {% for room in rooms %}
+    <div class="col-md-4">
+      <div class="card room-card h-100 shadow-sm">
+        <div class="room-img-wrapper">
+          {% if room.image_url %}
+            <img src="{{ room.image_url }}" class="card-img-top" alt="{{ room.room_type }}">
+          {% else %}
+            <div class="room-img-placeholder d-flex align-items-center justify-content-center">
+              <i class="bi bi-building display-4 text-muted"></i>
+            </div>
+          {% endif %}
+          <span class="badge room-type-badge">{{ room.room_type }}</span>
+        </div>
+        <div class="card-body">
+          <h5 class="card-title">Room {{ room.room_number }}</h5>
+          <p class="text-muted small">{{ room.description or 'Luxurious room with premium amenities.' }}</p>
+          <div class="d-flex gap-3 mb-3 small text-muted">
+            <span><i class="bi bi-people me-1"></i>{{ room.capacity }} Guests</span>
+            <span><i class="bi bi-stars me-1 gold-text"></i>{{ room.room_type }}</span>
+          </div>
+          {% if room.amenities %}
+          <div class="mb-3">
+            {% for amenity in room.amenities.split(',') %}
+              <span class="badge bg-secondary me-1 mb-1 small">{{ amenity.strip() }}</span>
+            {% endfor %}
+          </div>
+          {% endif %}
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <span class="fs-5 fw-bold gold-text">₹{{ '{:,.0f}'.format(room.price_per_night) }}</span>
+              <span class="text-muted small">/night</span>
+            </div>
+            <a href="{{ url_for('room_detail', room_id=room.id) }}" class="btn btn-sm gold-btn">View Details</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <div class="col-12 text-center py-5">
+      <i class="bi bi-building display-3 text-muted"></i>
+      <p class="text-muted mt-3">No rooms available at the moment.</p>
+    </div>
+    {% endfor %}
+  </div>
+  {% if rooms %}
+  <div class="text-center mt-4">
+    <a href="{{ url_for('rooms') }}" class="btn btn-outline-secondary px-4">View All Rooms</a>
+  </div>
+  {% endif %}
+</section>
+
+<!-- WHY US -->
+<section class="why-us-section py-5 mb-5">
+  <div class="container">
+    <div class="text-center mb-4">
+      <h2 class="fw-bold">Why Choose Grand Azure?</h2>
+      <div class="gold-divider mx-auto"></div>
+    </div>
+    <div class="row g-4 text-center">
+      <div class="col-md-3">
+        <div class="feature-icon"><i class="bi bi-shield-check"></i></div>
+        <h6 class="fw-bold mt-3">Secure Booking</h6>
+        <p class="text-muted small">100% secure payment & booking system</p>
+      </div>
+      <div class="col-md-3">
+        <div class="feature-icon"><i class="bi bi-stars"></i></div>
+        <h6 class="fw-bold mt-3">Premium Luxury</h6>
+        <p class="text-muted small">Top-tier amenities & world-class service</p>
+      </div>
+      <div class="col-md-3">
+        <div class="feature-icon"><i class="bi bi-headset"></i></div>
+        <h6 class="fw-bold mt-3">24/7 Support</h6>
+        <p class="text-muted small">Round-the-clock customer assistance</p>
+      </div>
+      <div class="col-md-3">
+        <div class="feature-icon"><i class="bi bi-geo-alt"></i></div>
+        <h6 class="fw-bold mt-3">Prime Location</h6>
+        <p class="text-muted small">In the heart of the city center</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+

@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Book Room {{ room.room_number }}{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-7">
+      <div class="card glass-card shadow-lg">
+        <div class="card-body p-5">
+          <h3 class="fw-bold mb-1">Book Room {{ room.room_number }}</h3>
+          <p class="text-muted small mb-4">{{ room.room_type }} – ₹{{ '{:,.0f}'.format(room.price_per_night) }}/night</p>
+          <form method="POST" id="bookingForm">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label">Check-In Date</label>
+                <input type="date" name="check_in" id="checkIn" class="form-control" min="{{ today }}" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Check-Out Date</label>
+                <input type="date" name="check_out" id="checkOut" class="form-control" min="{{ today }}" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Number of Guests</label>
+                <select name="guests_count" class="form-select">
+                  {% for i in range(1, room.capacity + 1) %}
+                    <option value="{{ i }}">{{ i }} Guest{% if i > 1 %}s{% endif %}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Total Price</label>
+                <div class="form-control bg-light fw-bold gold-text" id="totalPrice">Select dates</div>
+              </div>
+              <div class="col-12">
+                <label class="form-label">Special Requests</label>
+                <textarea name="special_req" class="form-control" rows="3" placeholder="Any special requirements..."></textarea>
+              </div>
+              <div class="col-12 mt-2">
+                <button type="submit" class="btn gold-btn w-100 py-2">
+                  <i class="bi bi-check-circle me-2"></i>Confirm Booking
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const pricePerNight = {{ room.price_per_night }};
+document.getElementById('checkIn').addEventListener('change', calcTotal);
+document.getElementById('checkOut').addEventListener('change', calcTotal);
+function calcTotal() {
+  const ci = document.getElementById('checkIn').value;
+  const co = document.getElementById('checkOut').value;
+  if (ci && co) {
+    const nights = (new Date(co) - new Date(ci)) / 86400000;
+    if (nights > 0) {
+      document.getElementById('totalPrice').textContent = `₹${(nights * pricePerNight).toLocaleString('en-IN')} (${nights} night${nights>1?'s':''})`;
+    } else {
+      document.getElementById('totalPrice').textContent = 'Invalid dates';
+    }
+  }
+}
+</script>
+{% endblock %}

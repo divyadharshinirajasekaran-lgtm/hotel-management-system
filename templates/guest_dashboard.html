@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}My Dashboard – Grand Azure{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h3 class="fw-bold mb-0">My Dashboard</h3>
+      <p class="text-muted small">Welcome, {{ current_user.username }}</p>
+    </div>
+    <a href="{{ url_for('rooms') }}" class="btn gold-btn"><i class="bi bi-plus me-2"></i>New Booking</a>
+  </div>
+
+  <!-- Stats -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="card stat-card text-center p-3">
+        <i class="bi bi-calendar-check display-6 gold-text"></i>
+        <h4 class="fw-bold mt-2">{{ bookings|length }}</h4>
+        <p class="text-muted small mb-0">Total Bookings</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card stat-card text-center p-3">
+        <i class="bi bi-check-circle display-6 text-success"></i>
+        <h4 class="fw-bold mt-2">{{ bookings|selectattr('status','eq','confirmed')|list|length }}</h4>
+        <p class="text-muted small mb-0">Active Bookings</p>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card stat-card text-center p-3">
+        <i class="bi bi-currency-rupee display-6 text-info"></i>
+        <h4 class="fw-bold mt-2">₹{{ '{:,.0f}'.format(bookings|sum(attribute='total_price')) }}</h4>
+        <p class="text-muted small mb-0">Total Spent</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bookings Table -->
+  <div class="card glass-card">
+    <div class="card-header py-3">
+      <h5 class="mb-0 fw-bold"><i class="bi bi-list-ul me-2 gold-text"></i>My Bookings</h5>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead class="table-dark">
+            <tr>
+              <th>#</th><th>Room</th><th>Check-In</th><th>Check-Out</th>
+              <th>Total</th><th>Status</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in bookings %}
+            <tr>
+              <td>{{ b.id }}</td>
+              <td>Room {{ b.room.room_number }} <small class="text-muted">({{ b.room.room_type }})</small></td>
+              <td>{{ b.check_in.strftime('%d %b %Y') }}</td>
+              <td>{{ b.check_out.strftime('%d %b %Y') }}</td>
+              <td class="gold-text fw-bold">₹{{ '{:,.0f}'.format(b.total_price) }}</td>
+              <td>
+                <span class="badge {% if b.status=='confirmed' %}bg-success{% elif b.status=='pending' %}bg-warning text-dark{% elif b.status=='cancelled' %}bg-danger{% else %}bg-secondary{% endif %}">
+                  {{ b.status.title() }}
+                </span>
+              </td>
+              <td>
+                <a href="{{ url_for('guest_booking_detail', booking_id=b.id) }}" class="btn btn-sm btn-outline-secondary me-1">
+                  <i class="bi bi-eye"></i>
+                </a>
+                {% if b.status in ('confirmed','pending') %}
+                <form method="POST" action="{{ url_for('cancel_booking', booking_id=b.id) }}" class="d-inline"
+                      onsubmit="return confirm('Cancel this booking?')">
+                  <button class="btn btn-sm btn-outline-danger"><i class="bi bi-x-circle"></i></button>
+                </form>
+                {% endif %}
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" class="text-center py-4 text-muted">No bookings yet. <a href="{{ url_for('rooms') }}">Browse rooms</a></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
